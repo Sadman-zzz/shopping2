@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}结算 - 网购系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">💰 结算</h2>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 class="mb-3">收货地址</h3>
+        {% if addresses %}
+            <form method="post">
+                {% csrf_token %}
+                {% for address in addresses %}
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="radio" name="address" value="{{ address.id }}" {% if address.is_default %}checked{% endif %} style="margin-right: 10px;">
+                        <div>
+                            <strong>{{ address.recipient_name }}</strong> {{ address.phone }}
+                            <br>
+                            {{ address.province }}{{ address.city }}{{ address.district }}{{ address.detail }}
+                            {% if address.is_default %}<span class="text-success">(默认地址)</span>{% endif %}
+                        </div>
+                    </label>
+                </div>
+                {% endfor %}
+                
+                <div class="mt-4">
+                    <a href="{% url 'add_address' %}" class="btn">添加新地址</a>
+                </div>
+        </div>
+
+        <div class="card">
+            <h3 class="mb-3">订单详情</h3>
+            {% for item in cart_items %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <br>
+                    <small class="text-muted">¥{{ item.product.price }} × {{ item.quantity }}</small>
+                </div>
+                <div>¥{{ item.product.price|floatformat:2 }}</div>
+            </div>
+            {% endfor %}
+            
+            <div style="border-top: 2px solid #dee2e6; margin-top: 1rem; padding-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold;">
+                    <span>总计:</span>
+                    <span>¥{{ total_price|floatformat:2 }}</span>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success btn-lg" style="width: 100%;">确认下单</button>
+            </div>
+            </form>
+        </div>
+        {% else %}
+        <div class="card text-center">
+            <h3>请先添加收货地址</h3>
+            <p class="text-muted">您需要至少一个收货地址才能完成订单</p>
+            <a href="{% url 'add_address' %}" class="btn btn-success">添加收货地址</a>
+            <a href="{% url 'cart' %}" class="btn">返回购物车</a>
+        </div>
+        {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}我的订单 - 网购系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">📋 我的订单</h2>
+
+{% if orders %}
+<div class="card">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #dee2e6;">
+                <th style="padding: 1rem; text-align: left;">订单号</th>
+                <th style="padding: 1rem; text-align: center;">总金额</th>
+                <th style="padding: 1rem; text-align: center;">状态</th>
+                <th style="padding: 1rem; text-align: center;">下单时间</th>
+                <th style="padding: 1rem; text-align: center;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr style="border-bottom: 1px solid #dee2e6;">
+                <td style="padding: 1rem;">
+                    <strong>#{{ order.id }}</strong>
+                </td>
+                <td style="padding: 1rem; text-align: center;">¥{{ order.total_amount }}</td>
+                <td style="padding: 1rem; text-align: center;">
+                    <span class="{% if order.status == 'completed' %}text-success{% elif order.status == 'cancelled' %}text-danger{% else %}text-warning{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td style="padding: 1rem; text-align: center;">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                <td style="padding: 1rem; text-align: center;">
+                    <a href="{% url 'order_detail' order.id %}" class="btn">查看详情</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card text-center">
+    <h3>暂无订单</h3>
+    <p class="text-muted">您还没有任何订单记录</p>
+    <a href="{% url 'product_list' %}" class="btn btn-success">去购物</a>
+</div>
+{% endif %}
+{% endblock %}

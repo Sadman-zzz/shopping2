@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - 网购系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <!-- 商品图片部分 -->
+        {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded">
+        {% else %}
+        <div class="text-center p-5 border rounded bg-light">
+            <i class="fas fa-image fa-5x text-muted"></i>
+            <p class="mt-3">暂无图片</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-6">
+        <h2>{{ product.name }}</h2>
+        <p class="text-muted">商品编号: {{ product.product_id }}</p>
+        
+        <div class="price-section mb-3">
+            <h3 class="text-danger">¥{{ product.price }}</h3>
+        </div>
+        
+        <!-- 评论数量显示 -->
+        <div class="rating-section mb-3">
+            {% if product.reviews.count > 0 %}
+                <span class="text-muted">{{ product.reviews.count }}条评价</span>
+            {% else %}
+                <span class="text-muted">暂无评价</span>
+            {% endif %}
+        </div>
+        
+        <!-- 库存信息 -->
+        <div class="stock-info mb-3">
+            <p>
+                <strong>库存:</strong>
+                {% if product.stock > 10 %}
+                    <span class="text-success">充足 ({{ product.stock }}件)</span>
+                {% elif product.stock > 0 %}
+                    <span class="text-warning">紧张 (仅剩{{ product.stock }}件)</span>
+                {% else %}
+                    <span class="text-danger">缺货</span>
+                {% endif %}
+            </p>
+            
+            {% if product.status == 'out_of_stock' %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> 该商品暂时缺货
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- 评论按钮 -->
+        <div class="review-action mb-3">
+            {% if user.is_authenticated %}
+                {% if has_purchased %}
+                    {% if user_review %}
+                        <!-- 如果已经评论过，显示编辑按钮 -->
+                        <a href="{% url 'add_review' product.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>编辑我的评价
+                        </a>
+                    {% else %}
+                        <!-- 如果还没评论，显示发表评论按钮 -->
+                        <a href="{% url 'add_review' product.id %}" class="btn btn-outline-success">
+                            <i class="fas fa-comment me-2"></i>发表评价
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <!-- 如果没购买过 -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>只有购买过此商品的用户才能发表评价
+                    </div>
+                {% endif %}
+            {% else %}
+                <!-- 如果没登录 -->
+                <div class="alert alert-warning">
+                    <i class="fas fa-sign-in-alt me-2"></i>请先<a href="{% url 'login' %}">登录</a>并购买商品后才能评价
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="product-desc mb-4">
+            <h5>商品描述</h5>
+            <p>{{ product.description|linebreaks }}</p>
+        </div>
+        
+        <div class="seller-info mb-4">
+            <p><strong>商家:</strong> {{ product.seller.username }}</p>
+            <p><strong>分类:</strong> {{ product.category.name }}</p>
+        </div>
+        
+        <!-- 加入购物车按钮 -->
+        {% if product.stock > 0 %}
+        <form method="post" action="{% url 'add_to_cart' product.id %}">
+            {% csrf_token %}
+            <div class="row align-items-center mb-3">
+                <div class="col-auto">
+                    <label for="quantity" class="form-label">数量:</label>
+                </div>
+                <div class="col-auto">
+                    <input type="number" 
+                           id="quantity" 
+                           name="quantity" 
+                           class="form-control" 
+                           value="1" 
+                           min="1" 
+                           max="{{ product.stock }}" 
+                           style="width: 80px;">
+                </div>
+                <div class="col">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-cart-plus me-2"></i>加入购物车
+                    </button>
+                </div>
+            </div>
+        </form>
+        {% else %}
+        <button class="btn btn-secondary w-100" disabled>
+            <i class="fas fa-ban me-2"></i>已售罄
+        </button>
+        {% endif %}
+        
+        <div class="mt-3">
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>返回商品列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 评论列表 -->
+<div class="mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4>商品评价</h4>
+        {% if product.reviews.count > 0 %}
+        <span class="text-muted">共 {{ product.reviews.count }} 条评价</span>
+        {% endif %}
+    </div>
+    
+    {% if product.reviews.count > 0 %}
+        {% for review in product.reviews.all %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h6 class="mb-1">{{ review.user.username }}</h6>
+                        <div class="rating-stars-display">
+                            {% if review.rating == 1 %}
+                                <span class="text-warning">⭐</span>
+                            {% elif review.rating == 2 %}
+                                <span class="text-warning">⭐⭐</span>
+                            {% elif review.rating == 3 %}
+                                <span class="text-warning">⭐⭐⭐</span>
+                            {% elif review.rating == 4 %}
+                                <span class="text-warning">⭐⭐⭐⭐</span>
+                            {% elif review.rating == 5 %}
+                                <span class="text-warning">⭐⭐⭐⭐⭐</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ review.created_at|date:"Y-m-d H:i" }}</small>
+                </div>
+                
+                <p class="mb-2">{{ review.comment|linebreaks }}</p>
+                
+                {% if review.user == request.user %}
+                <div class="mt-2">
+                    <a href="{% url 'add_review' product.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit me-1"></i>编辑
+                    </a>
+                    <a href="{% url 'delete_review' review.id %}" 
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('确定要删除这条评论吗？')">
+                        <i class="fas fa-trash me-1"></i>删除
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-4 border rounded bg-light">
+            <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+            <p class="text-muted mb-0">暂无评价，成为第一个评价的人吧！</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- 相关商品推荐 - 简化版 -->
+<div class="mt-5">
+    <h4>相关商品</h4>
+    <div class="row">
+        {% for related_product in related_products %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <a href="{% url 'product_detail' related_product.id %}" class="text-decoration-none">
+                    {% if related_product.image %}
+                    <img src="{{ related_product.image.url }}" class="card-img-top" alt="{{ related_product.name }}" style="height: 150px; object-fit: cover;">
+                    {% else %}
+                    <div class="text-center p-4">
+                        <i class="fas fa-image fa-3x text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title text-dark">{{ related_product.name|truncatechars:30 }}</h6>
+                        <p class="card-text text-danger">¥{{ related_product.price }}</p>
+                        <small class="text-muted">
+                            {% if related_product.reviews.count > 0 %}
+                                {{ related_product.reviews.count }}条评价
+                            {% else %}
+                                暂无评价
+                            {% endif %}
+                        </small>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4">
+            <p class="text-muted">暂无相关商品</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

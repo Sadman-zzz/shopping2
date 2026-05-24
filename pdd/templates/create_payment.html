@@ -1,0 +1,67 @@
+<!-- templates/create_payment.html -->
+{% extends 'base.html' %}
+
+{% block title %}选择支付方式 - 网购系统{% endblock %}
+
+{% block content %}
+<div class="card mx-auto" style="max-width: 500px;">
+    <h2 class="text-center mb-4">选择支付方式</h2>
+    
+    <div class="order-info mb-4">
+        <h4>订单信息</h4>
+        <p><strong>订单号:</strong> #{{ order.id }}</p>
+        <p><strong>订单金额:</strong> ¥{{ order.total_amount }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="d-block mb-3"><strong>支付方式:</strong></label>
+            {% for radio in form.payment_method %}
+            <div class="payment-option mb-2">
+                <label class="d-flex align-items-center p-3 border rounded" style="cursor: pointer;">
+                    {{ radio.tag }}
+                    <span class="ms-3">
+                        {% if radio.choice_label == '余额支付' %}
+                            <i class="fas fa-wallet me-2"></i>余额支付
+                            <small class="d-block text-muted">当前余额: ¥{{ request.user.balance }}</small>
+                        {% elif radio.choice_label == '支付宝' %}
+                            <i class="fab fa-alipay me-2 text-primary"></i>支付宝
+                            <small class="d-block text-muted">快捷支付，安全可靠</small>
+                        {% elif radio.choice_label == '微信支付' %}
+                            <i class="fab fa-weixin me-2 text-success"></i>微信支付
+                            <small class="d-block text-muted">手机扫码支付</small>
+                        {% else %}
+                            <i class="fas fa-credit-card me-2"></i>银行卡
+                            <small class="d-block text-muted">支持储蓄卡/信用卡</small>
+                        {% endif %}
+                    </span>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary w-100">
+                确认支付 ¥{{ order.total_amount }}
+            </button>
+            <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-secondary w-100 mt-2">
+                返回订单详情
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.payment-option label {
+    transition: all 0.3s;
+}
+.payment-option label:hover {
+    background-color: #f8f9fa;
+}
+.payment-option input[type="radio"]:checked + span {
+    color: #0d6efd;
+}
+</style>
+{% endblock %}

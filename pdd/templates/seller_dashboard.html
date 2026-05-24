@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}商家后台 - 网购系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">🏪 商家后台</h2>
+
+<div class="grid grid-2">
+    <div class="card text-center">
+        <h3 class="text-success">📦 商品管理</h3>
+        <p class="text-muted">管理您的商品信息</p>
+        <a href="{% url 'add_product' %}" class="btn btn-success">添加商品</a>
+    </div>
+
+    <div class="card text-center">
+        <h3 class="text-primary">📋 订单管理</h3>
+        <p class="text-muted">查看和处理订单</p>
+        <span class="btn">查看订单</span>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>我的商品</h3>
+        <span class="badge" style="background: #007bff; color: white; padding: 0.5rem 1rem; border-radius: 15px;">
+            共 {{ products|length }} 个商品
+        </span>
+    </div>
+
+    {% if products %}
+    <div class="grid grid-2">
+        {% for product in products %}
+        <div class="product-card">
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-price">¥{{ product.price }}</div>
+            <p class="text-muted mb-2">分类: {{ product.category.name }}</p>
+            <p class="mb-2">库存: {{ product.stock }}</p>
+            <p class="mb-3">
+                状态: 
+                <span class="{% if product.status == 'published' %}text-success{% else %}text-warning{% endif %}">
+                    {{ product.get_status_display }}
+                </span>
+            </p>
+            <div class="text-center">
+                <span class="btn">编辑</span>
+                <span class="btn btn-danger">下架</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center p-4">
+        <h4 class="text-muted">暂无商品</h4>
+        <p>您还没有添加任何商品</p>
+        <a href="{% url 'add_product' %}" class="btn btn-success">添加第一个商品</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

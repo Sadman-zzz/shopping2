@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}用户注册 - 网购系统{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 class="text-center mb-4">用户注册</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">用户名</label>
+            <input type="text" name="username" class="form-control" required placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="password" name="password" class="form-control" required placeholder="请输入密码">
+        </div>
+        <div class="form-group">
+            <label class="form-label">手机号</label>
+            <input type="text" name="phone" class="form-control" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+            <label class="form-label">用户类型</label>
+            <select name="user_type" class="form-control">
+                <option value="customer">顾客</option>
+                <option value="seller">商家</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success" style="width: 100%;">注册</button>
+    </form>
+    <div class="text-center mt-3">
+        <p>已有账号？<a href="{% url 'login' %}">立即登录</a></p>
+    </div>
+</div>
+{% endblock %}

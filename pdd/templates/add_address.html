@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}添加地址 - 网购系统{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 class="text-center mb-4">添加收货地址</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">收货人姓名</label>
+            <input type="text" name="recipient_name" class="form-control" required placeholder="请输入收货人姓名">
+        </div>
+        <div class="form-group">
+            <label class="form-label">手机号码</label>
+            <input type="text" name="phone" class="form-control" required placeholder="请输入手机号码">
+        </div>
+        <div class="form-group">
+            <label class="form-label">省份</label>
+            <input type="text" name="province" class="form-control" required placeholder="请输入省份">
+        </div>
+        <div class="form-group">
+            <label class="form-label">城市</label>
+            <input type="text" name="city" class="form-control" required placeholder="请输入城市">
+        </div>
+        <div class="form-group">
+            <label class="form-label">区县</label>
+            <input type="text" name="district" class="form-control" required placeholder="请输入区县">
+        </div>
+        <div class="form-group">
+            <label class="form-label">详细地址</label>
+            <input type="text" name="detail" class="form-control" required placeholder="请输入详细地址">
+        </div>
+        <div class="form-group">
+            <label style="display: flex; align-items: center; cursor: pointer;">
+                <input type="checkbox" name="is_default" style="margin-right: 10px;">
+                <span>设为默认地址</span>
+            </label>
+        </div>
+        <div class="text-center">
+            <button type="submit" class="btn btn-success btn-lg">保存地址</button>
+            <a href="{% url 'address_list' %}" class="btn">返回地址列表</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

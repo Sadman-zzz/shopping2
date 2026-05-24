@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}订单详情 - 网购系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">订单详情 #{{ order.id }}</h2>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 class="mb-3">订单信息</h3>
+        <div class="form-group">
+            <strong>订单状态:</strong>
+            <span class="{% if order.status == 'completed' %}text-success
+                         {% elif order.status == 'cancelled' %}text-danger
+                         {% elif order.status == 'paid' %}text-primary
+                         {% else %}text-warning{% endif %}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+        
+        <!-- 只在待支付状态显示支付按钮 -->
+        {% if order.status == 'pending' %}
+        <div class="mt-3">
+            <a href="{% url 'create_payment' order.id %}" class="btn btn-primary">
+                <i class="fas fa-credit-card me-2"></i>立即支付
+            </a>
+        </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <strong>总金额:</strong> ¥{{ order.total_amount }}
+        </div>
+        <div class="form-group">
+            <strong>下单时间:</strong> {{ order.created_at|date:"Y-m-d H:i" }}
+        </div>
+        
+        <!-- 显示支付信息（如果已支付） -->
+        {% if order.status == 'paid' %}
+        <div class="form-group">
+            <strong>支付方式:</strong> 
+            {% for payment in order.payments.all %}
+                {% if payment.status == 'completed' %}
+                    {{ payment.get_payment_method_display }}
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="form-group">
+            <strong>支付时间:</strong> 
+            {% for payment in order.payments.all %}
+                {% if payment.status == 'completed' and payment.paid_at %}
+                    {{ payment.paid_at|date:"Y-m-d H:i" }}
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 class="mb-3">收货信息</h3>
+        <div class="form-group">
+            <strong>收货人:</strong> {{ order.address.recipient_name }}
+        </div>
+        <div class="form-group">
+            <strong>联系电话:</strong> {{ order.address.phone }}
+        </div>
+        <div class="form-group">
+            <strong>收货地址:</strong> 
+            {{ order.address.province }}{{ order.address.city }}{{ order.address.district }}{{ order.address.detail }}
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <h3 class="mb-3">商品清单</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #dee2e6;">
+                <th style="padding: 1rem; text-align: left;">商品名称</th>
+                <th style="padding: 1rem; text-align: center;">单价</th>
+                <th style="padding: 1rem; text-align: center;">数量</th>
+                <th style="padding: 1rem; text-align: center;">小计</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr style="border-bottom: 1px solid #dee2e6;">
+                <td style="padding: 1rem;">
+                    <strong>{{ item.product.name }}</strong>
+                    <br>
+                    <small class="text-muted">编号: {{ item.product.product_id }}</small>
+                </td>
+                <td style="padding: 1rem; text-align: center;">¥{{ item.price }}</td>
+                <td style="padding: 1rem; text-align: center;">{{ item.quantity }}</td>
+                <td style="padding: 1rem; text-align: center;">
+                    ¥{{ item.price|floatformat:2 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" style="padding: 1rem; text-align: right; font-weight: bold;">总计:</td>
+                <td style="padding: 1rem; text-align: center; font-weight: bold;">
+                    ¥{{ order.total_amount|floatformat:2 }}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="mt-4 text-center">
+    <a href="{% url 'order_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>返回订单列表
+    </a>
+    <a href="{% url 'product_list' %}" class="btn btn-success">
+        <i class="fas fa-shopping-cart me-2"></i>继续购物
+    </a>
+    
+    <!-- 如果是待支付状态，显示支付按钮 -->
+    {% if order.status == 'pending' %}
+    <a href="{% url 'create_payment' order.id %}" class="btn btn-primary">
+        <i class="fas fa-credit-card me-2"></i>去支付
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}收货地址 - 网购系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">📍 收货地址</h2>
+
+<div class="text-right mb-4">
+    <a href="{% url 'add_address' %}" class="btn btn-success">添加新地址</a>
+</div>
+
+{% if addresses %}
+<div class="grid grid-2">
+    {% for address in addresses %}
+    <div class="card">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <h4>{{ address.recipient_name }}</h4>
+            {% if address.is_default %}
+            <span class="badge" style="background: #28a745; color: white; padding: 0.25rem 0.5rem; border-radius: 10px;">默认</span>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <strong>📞 电话:</strong> {{ address.phone }}
+        </div>
+        <div class="form-group">
+            <strong>📍 地址:</strong> 
+            {{ address.province }}{{ address.city }}{{ address.district }}{{ address.detail }}
+        </div>
+        <div class="text-right">
+            <span class="btn">编辑</span>
+            <span class="btn btn-danger">删除</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card text-center">
+    <h3>暂无收货地址</h3>
+    <p class="text-muted">您还没有添加任何收货地址</p>
+    <a href="{% url 'add_address' %}" class="btn btn-success">添加第一个地址</a>
+</div>
+{% endif %}
+{% endblock %}
